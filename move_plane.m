@@ -1,4 +1,6 @@
 function [scene, moved_onto_cloud] = move_plane(scene, plane_id, cloud_id, movement_keys, sge)
+    moved_onto_cloud = 0;
+    
     % find plane
     [row, col] = find(scene == plane_id);
     scene_rows = size(scene, 1);

@@ -8,7 +8,7 @@ scene_size = [12, 16];
 plane_id = 2;
 cloud_id = 3;
 
-clouds_per_row = 4;
+clouds_per_row = 5;
 starting_rows_with_clouds = 8;
 
 % move_plane() expects keys in order: up left down right 
