@@ -1,6 +1,7 @@
 function [scene, moved_onto_cloud] = move_plane(scene, plane_id, cloud_id, movement_keys, sge)
-    moved_onto_cloud = 0;
     
+    moved_onto_cloud = false;
+
     % find plane
     [row, col] = find(scene == plane_id);
     scene_rows = size(scene, 1);
@@ -18,13 +19,18 @@ function [scene, moved_onto_cloud] = move_plane(scene, plane_id, cloud_id, movem
     move_dirs(4) = col < scene_cols;
     
     % get input until it's a movement key (THIS WILL CHANGE LATER)
-    key = getKeyboardInput(sge);
-    index = find(movement_keys == key, 1);
-    while isempty(index)
-        key = getKeyboardInput(sge);
-        index = find(movement_keys == key, 1);
+    key = guidata(sge.my_figure);
+    guidata(sge.my_figure, 0);
+
+    if isempty(key) || ~ischar(key) || length(key) ~= 1
+        return;
     end
 
+    index = find(movement_keys == key, 1);
+
+    if isempty(index)
+        return;
+    end
     %disp(key)
     
     % move plane in scene
