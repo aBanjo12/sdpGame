@@ -14,7 +14,7 @@ function [scene, moved_onto_cloud] = move_plane(scene, plane_id, cloud_id, movem
     % left
     move_dirs(2) = col > 1;
     % down
-    move_dirs(3) = row < scene_rows;
+    move_dirs(3) = row < scene_rows-1;
     % right
     move_dirs(4) = col < scene_cols;
     

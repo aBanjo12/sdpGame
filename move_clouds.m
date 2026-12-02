@@ -8,7 +8,7 @@ function [scene, hit_cloud] = move_clouds(scene, plane_id, cloud_id, clouds_per_
 scene(row, col) = 1;
 
 % Move all clouds down by one row
-scene(2:end, :) = scene(1:end-1, :);
+scene(2:end-1, :) = scene(1:end-2, :);
 
 % Place a new random row of clouds
 scene(1, :) = place_clouds(size(scene, 2), clouds_per_row, cloud_id);

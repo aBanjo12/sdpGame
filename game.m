@@ -25,7 +25,7 @@ scene = ones(scene_size); % size of the scene in tiles
 sge = simpleGameEngine('sprites.png', tilesize, tilesize, game_zoom, bg_color);
 
 % placeholder plane start pos
-scene(12, 8) = plane_id;
+scene(11, 8) = plane_id;
 
 % fill the starting rows with clouds
 for i = 1:starting_rows_with_clouds
@@ -35,17 +35,40 @@ end
 drawScene(sge, scene);
 cloud_timer = tic;
 
+score = 0;
+game_time = 60;
+health = 5;
+
+% cell array of arguments to pass to text()
+text_args = {'FontSize', 22, 'Color', 'white', 'Units', 'pixels'};
+
+score_text = text(5, 32, "Score: " + num2str(score), text_args{:});
+time_remaining_text = text(180, 32, "Time Remaining: " + num2str(game_time), text_args{:});
+health_text = text(500, 32, "Health: " + num2str(health), text_args{:});
+
+game_timer = tic;
+
 while 1
-    [scene, ~] = move_plane(scene, plane_id, cloud_id, movement_keys, sge);
+    move_onto_cloud = false;
+    
+    [scene, hit_cloud] = move_plane(scene, plane_id, cloud_id, movement_keys, sge);
 
     % Moves clouds
     if toc(cloud_timer) >= cloud_interval
-        [scene, ~] = move_clouds(scene, plane_id, cloud_id, ...
-            clouds_per_row);
+        [scene, move_onto_cloud] = move_clouds(scene, plane_id, cloud_id, clouds_per_row);
         cloud_timer = tic;
+    end
+    
+    if hit_cloud || move_onto_cloud
+        health = health-1;
+        if health <= 0
+            close % TEMP (game end, option to restart)
+        end
+        health_text.String = "Health: " + num2str(health);
     end
 
     % Updated scene
     drawScene(sge, scene);
+    time_remaining_text.String = "Time Remaining: " + num2str(game_time - toc(game_timer), '%.1f');
     pause(0.001);
 end
