@@ -48,6 +48,9 @@ health_text = text(500, 32, "Health: " + num2str(health), text_args{:});
 
 game_timer = tic;
 
+%%TODO - Should nest another while to implement the select supply screen of the
+%% game, so the main game while loop should be inside another while loop for the main menu/selection screen
+
 while 1
     move_onto_cloud = false;
     
