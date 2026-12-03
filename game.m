@@ -37,7 +37,7 @@ cloud_timer = tic;
 
 score = 0;
 game_time = 60;
-health = 5;
+health = 5; %%TODO the player health should lower, the more they bring along the flight
 
 % cell array of arguments to pass to text()
 text_args = {'FontSize', 22, 'Color', 'white', 'Units', 'pixels'};
@@ -45,6 +45,7 @@ text_args = {'FontSize', 22, 'Color', 'white', 'Units', 'pixels'};
 score_text = text(5, 32, "Score: " + num2str(score), text_args{:});
 time_remaining_text = text(180, 32, "Time Remaining: " + num2str(game_time), text_args{:});
 health_text = text(500, 32, "Health: " + num2str(health), text_args{:});
+game_title = text(180, 32, "Wildfire Air Service", text_args{:});
 
 game_timer = tic;
 
@@ -52,9 +53,13 @@ game_timer = tic;
 %% game, so the main game while loop should be inside another while loop for the main menu/selection screen
 
 while 1
-    
+%TODO
+%YO Player uses 1,2,3,4,5 (num keys) to determine either x1 x2 x3... etc
+%amount of supplies to deliver. --> should effect the health of the player
+%during the game.
+%%presses enter the game moves onto the main game
 
-    while 1
+    while 1 %change to (idk while not dead) in order to avoid using 'break'
         move_onto_cloud = false;
         
         [scene, hit_cloud] = move_plane(scene, plane_id, cloud_id, movement_keys, sge);
@@ -69,6 +74,9 @@ while 1
             health = health-1;
             if health <= 0
                 close % TEMP (game end, option to restart)
+                %There should be a final score (determined by distance traveled)
+                %%'enter' to return to the supply selection screen
+                %Implement 'dead' (break)
             end
             health_text.String = "Health: " + num2str(health);
         end
@@ -77,6 +85,10 @@ while 1
         drawScene(sge, scene);
         time_remaining_text.String = "Time Remaining: " + num2str(game_time - toc(game_timer), '%.1f');
         pause(0.001);
+
+        %%the game clear condition: when the timer reaches near 3 seconds
+        %%close to 0 the game should stop generating clouds and at 0 the
+        %%game should say "good job" idk
     end
 
 end
