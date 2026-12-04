@@ -3,6 +3,8 @@ clc; clear;
 % TODO GET FEEDBACK ON THIS
 should_bg_move = true;
 
+game_over = true;
+
 tilesize = 32;
 game_zoom = 5;
 bg_color = [0, 0, 0]; 
@@ -42,6 +44,43 @@ score = 0;
 
 while ishandle(sge.my_figure)
 
+    scene = ones(scene_size);
+    
+    % Intro screen
+    if game_over
+        
+        % hide bg for text
+        missing_bg = background(7:12, :);
+        background(7:12, :) = ones(6, 16);
+        drawScene(sge, background, scene);
+
+        intro_text = text(32*4.5, 32*9, "Welcome to Wildfire Air Service!", "FontSize", 32, "Units", "pixels");
+        intro_text1 = text(32*2.25, 32*7, "Your job is to fly a plane carrying supplies to communities impacted by wildfires.", "FontSize", 16, "Units", "pixels");
+        intro_text2 = text(32*1.75, 32*6, "As the pilot you must choose how much supplies to bring, but be careful! The more", "FontSize", 16, "Units", "pixels");
+        intro_text3 = text(32*2.25, 32*5, "supplies you take, the less sturdy your plane will become. Survive the entire 25", "FontSize", 16, "Units", "pixels");
+        intro_text4 = text(32*2.25, 32*4, "second journey while avoiding smoke clouds with wasd on the keyboard to win!", "FontSize", 16, "Units", "pixels");
+        intro_text5 = text(32*8.1, 32*2, "Press Enter to Continue", "FontSize", 26, "Units", "pixels");
+
+        % wait for enter
+        key = '';
+        while ~strcmp(key, 'return')
+            key = getKeyboardInput(sge);
+        end
+        
+        % restore bg
+        background(7:12, :) = missing_bg;
+        drawScene(sge, background, scene);
+        
+        delete(intro_text);
+        delete(intro_text1);
+        delete(intro_text2);
+        delete(intro_text3);
+        delete(intro_text4);
+        delete(intro_text5);
+
+        game_over = false;
+    end
+
     supplies = 1;
     key = '';
 
@@ -68,8 +107,6 @@ while ishandle(sge.my_figure)
     end
 
     guidata(sge.my_figure, 0);
-
-    scene = ones(scene_size);
 
     % plane start pos
     scene(11, 8) = plane_id;
@@ -157,10 +194,12 @@ while ishandle(sge.my_figure)
 
         if health <= 0
             title('Game Over! Press ENTER to replay');
-            score = 0;
+
+            game_over = true;
         else
+            score = score + supplies * 100;
+            score_text.String = "Score: " + num2str(score);
             title('Mission Complete! Press ENTER to replay');
-            score = score + 50; % TODO multiply by how much supplies was taken
         end
 
         key = '';
@@ -169,25 +208,8 @@ while ishandle(sge.my_figure)
             key = getKeyboardInput(sge);
         end
 
-        if ishandle(sge.my_figure)
-
-            if health <= 0
-                title('Game Over! Press ENTER to replay');
-            else
-                score = score + supplies * 100;
-                score_text.String = "Score: " + num2str(score);
-                title('Mission Complete! Press ENTER to replay');
-            end
-
-            key = '';
-
-            while ~strcmp(key, 'return') && ishandle(sge.my_figure)
-                key = getKeyboardInput(sge);
-            end
-
-            delete([score_text, time_remaining_text, health_text]);
-            title('');
-        end
+        delete([score_text, time_remaining_text, health_text]);
+        title('');
     end
     
 end
