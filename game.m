@@ -4,7 +4,7 @@ clc; clear;
 
 tilesize = 32;
 game_zoom = 5;
-bg_color = [20, 150, 20]; 
+bg_color = [0, 0, 0]; 
 scene_size = [12, 16];
 
 plane_id = 2;
@@ -20,11 +20,13 @@ cloud_interval = 0.9;
 movement_keys = ['w', 'a', 's', 'd'];
 
 scene = ones(scene_size); % size of the scene in tiles
+background = reshape(17:16*13, 16, 12)';
+background(12, :) = ones(1, 16);
 
 % define engine
-sge = simpleGameEngine('sprites.png', tilesize, tilesize, game_zoom, bg_color);
+sge = simpleGameEngine('sheet.png', tilesize, tilesize, game_zoom, bg_color);
 
-drawScene(sge, scene);
+drawScene(sge, background, scene);
 
 while ishandle(sge.my_figure)
 
@@ -80,13 +82,14 @@ while ishandle(sge.my_figure)
                 cloud_timer = tic;
             end
             
+            % hit cloud
             if hit_cloud || move_onto_cloud
                 health = health-1;
                 health_text.String = "Health: " + num2str(health);
             end
         
             % Updated scene
-            drawScene(sge, scene);
+            drawScene(sge, background, scene);
             time_remaining_text.String = "Time Remaining: " + num2str(game_time - toc(game_timer), '%.1f');
             pause(0.001);
     
