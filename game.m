@@ -38,7 +38,36 @@ sge = simpleGameEngine('sheet.png', tilesize, tilesize, game_zoom, bg_color);
 
 drawScene(sge, background, scene);
 
+score = 0;
+
 while ishandle(sge.my_figure)
+
+    supplies = 1;
+    key = '';
+
+    while ~strcmp(key, 'return') && ishandle(sge.my_figure)
+
+        title("Supplies: " + num2str(supplies) + ...
+            " | Press 1-4 to select, Enter to start");
+
+        key = getKeyboardInput(sge);
+
+        if strcmp(key, '1')
+            supplies = 1;
+        elseif strcmp(key, '2')
+            supplies = 2;
+        elseif strcmp(key, '3')
+            supplies = 3;
+        elseif strcmp(key, '4')
+            supplies = 4;
+        end
+    end
+
+    if ~ishandle(sge.my_figure)
+        break;
+    end
+
+    guidata(sge.my_figure, 0);
 
     scene = ones(scene_size);
 
@@ -54,9 +83,8 @@ while ishandle(sge.my_figure)
     cloud_timer = tic;
     background_timer = tic;
     
-    score = 0;
-    game_time = 60;
-    health = 5; %%TODO the player health should lower, the more they bring along the flight
+    game_time = 25;
+    health = 6 - supplies; 
     
     % cell array of arguments to pass to text()
     text_args = {'FontSize', 22, 'Color', 'white', 'Units', 'pixels'};
@@ -64,7 +92,7 @@ while ishandle(sge.my_figure)
     score_text = text(5, 32, "Score: " + num2str(score), text_args{:});
     time_remaining_text = text(180, 32, "Time Remaining: " + num2str(game_time), text_args{:});
     health_text = text(500, 32, "Health: " + num2str(health), text_args{:});
-    game_title = text(180, 32, "Wildfire Air Service", text_args{:});
+    game_title = title("Wildfire Air Service", 'FontSize', 22);
     
     game_timer = tic;
     
@@ -142,8 +170,22 @@ while ishandle(sge.my_figure)
         end
 
         if ishandle(sge.my_figure)
-            % kinda iffy because they get remade at the next outer loop
-            delete([score_text, time_remaining_text, health_text, game_title]);
+
+            if health <= 0
+                title('Game Over! Press ENTER to replay');
+            else
+                score = score + supplies * 100;
+                score_text.String = "Score: " + num2str(score);
+                title('Mission Complete! Press ENTER to replay');
+            end
+
+            key = '';
+
+            while ~strcmp(key, 'return') && ishandle(sge.my_figure)
+                key = getKeyboardInput(sge);
+            end
+
+            delete([score_text, time_remaining_text, health_text]);
             title('');
         end
     end
