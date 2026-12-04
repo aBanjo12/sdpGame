@@ -53,7 +53,7 @@ while ishandle(sge.my_figure)
     score_text = text(5, 32, "Score: " + num2str(score), text_args{:});
     time_remaining_text = text(180, 32, "Time Remaining: " + num2str(game_time), text_args{:});
     health_text = text(500, 32, "Health: " + num2str(health), text_args{:});
-    game_title = text(180, 32, "Wildfire Air Service", text_args{:});
+    game_title = title("Wildfire Air Service", 'FontSize', 22);
     
     game_timer = tic;
     
