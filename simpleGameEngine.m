@@ -136,19 +136,19 @@ classdef simpleGameEngine < handle
                     for rgb_idx = 1:3
                         tile_data(:,:,rgb_idx) = obj.background_color(rgb_idx);
                     end
-                    
-                    % Layer on the first sprite. Note that the tranparency
-                    % data also ranges from 0 (transparent) to 255
-                    % (visible)
-                    tile_data = obj.sprites{bg_sprite_id} .* (obj.sprites_transparency{bg_sprite_id}/255) + ...
-                        tile_data .* ((255-obj.sprites_transparency{bg_sprite_id})/255);
-                    
+
+                    % Layer on the first sprite (alpha blended in double precision)
+                    a_bg = double(obj.sprites_transparency{bg_sprite_id})/255;
+                    tile_data = double(obj.sprites{bg_sprite_id}) .* a_bg + ...
+                        double(tile_data) .* (1 - a_bg);
+
                     % If needed, layer on the second sprite
                     if nargin > 2
-                        tile_data = obj.sprites{fg_sprite_id} .* (obj.sprites_transparency{fg_sprite_id}/255) + ...
-                            tile_data .* ((255-obj.sprites_transparency{fg_sprite_id})/255);
+                        a_fg = double(obj.sprites_transparency{fg_sprite_id})/255;
+                        tile_data = double(obj.sprites{fg_sprite_id}) .* a_fg + ...
+                            tile_data .* (1 - a_fg);
                     end
-                    
+
                     % Calculate the pixel location of the top-left corner
                     % of the tile
                     rmin = obj.sprite_height*(tile_row-1);
